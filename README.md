@@ -1,206 +1,276 @@
 # AI Governance Tracker
 
-## One-Line Pitch
-Bloomberg Terminal for AI safety — real-time dashboard tracking safety team sizes, compute allocations, and researcher movements at major AI labs.
+**Bloomberg Terminal for AI Safety** — Real-time dashboard tracking safety team sizes, compute allocations, and researcher movements at major AI labs.
 
----
+[![CI](https://github.com/phoenix-assistant/ai-governance-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/phoenix-assistant/ai-governance-tracker/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Problem
+## Overview
 
-**Who:** AI safety researchers, policy analysts, journalists, institutional investors, government regulators
+AI Governance Tracker provides structured, queryable data on AI lab governance metrics that are currently scattered across LinkedIn, Twitter, press releases, and insider networks.
 
-**Pain Level:** HIGH — Currently no centralized source for AI governance metrics. Information is scattered across LinkedIn, Twitter, press releases, and insider networks.
+**Who is this for?**
+- AI safety researchers
+- Policy analysts  
+- Journalists covering AI
+- Institutional investors
+- Government regulators
 
-**Quantification:**
-- 50+ AI safety orgs and labs worldwide need to track each other
-- $100B+ in AI investments lack standardized safety metrics
-- EU AI Act, US Executive Order 14110 creating regulatory demand
-- Journalists spend 10-20 hours per story piecing together org charts
-- No "Glassdoor for AI safety" exists
+## Features
 
-**Current Workarounds:**
-- Manual LinkedIn stalking
-- Twitter monitoring
-- Private Slack channels (Alignment Forum, AI safety community)
-- Word of mouth at conferences
+- 📊 **Organization Profiles** — Headcount, leadership, funding, compute metrics
+- 👥 **Personnel Tracking** — Key hires, departures, promotions in safety/alignment
+- 📈 **Headcount Trends** — Historical tracking of safety vs capabilities teams
+- 🚨 **Incident Timeline** — Safety team changes, whistleblowers, policy updates
+- 🔔 **Alert System** — Email/webhook notifications for significant events
+- 🔌 **REST API** — Structured data for researchers and journalists
 
----
+## Screenshots
 
-## Solution
+*Coming soon*
 
-**What:** Public dashboard aggregating:
-- Safety team headcount by company (OpenAI, Anthropic, DeepMind, Meta AI, xAI, etc.)
-- Compute allocation to safety vs. capabilities (proxy metrics from papers, API pricing)
-- Key personnel movements (departures, hirings, promotions)
-- Policy document changes (RSPs, safety commitments)
-- Incident timeline (safety team dissolutions, whistleblowers, leaked memos)
+## Quick Start
 
-**How:**
-1. **Automated Data Collection:** LinkedIn scraping, press release monitoring, SEC filings, arXiv author affiliations
-2. **Community Contributions:** Verified anonymous tips, researcher self-reporting
-3. **Expert Verification:** Advisory board of former lab employees
-4. **API Access:** Structured data for researchers and journalists
+### Prerequisites
 
----
+- Node.js 20+
+- Python 3.11+
+- PostgreSQL 16+
+- Docker (optional, for containerized setup)
 
-## Why Now
+### Option 1: Docker Compose (Recommended)
 
-1. **Regulatory Pressure:** EU AI Act (2024), US AI Executive Order creating demand for transparency metrics
-2. **Safety Team Turmoil:** OpenAI superalignment team dissolution (May 2024), Anthropic RSP team changes — public wants accountability
-3. **Investor Scrutiny:** ESG funds asking "how do we evaluate AI safety commitment?"
-4. **Talent Market Shift:** Safety researchers choosing employers based on commitment — need signal
-5. **Media Appetite:** Every major AI story now includes safety angle, journalists need data
+```bash
+# Clone the repository
+git clone https://github.com/phoenix-assistant/ai-governance-tracker.git
+cd ai-governance-tracker
 
----
+# Copy environment file
+cp .env.example .env
 
-## Market Landscape
+# Start all services
+docker-compose up -d
 
-**TAM:** $2B (AI industry intelligence + ESG data + policy research)
-**SAM:** $200M (AI-specific governance/safety intelligence)
-**SOM:** $20M (first-mover in AI safety metrics niche)
+# Run database migrations
+docker-compose exec api alembic upgrade head
 
-### Competitors & Gaps
-
-| Competitor | What They Do | Gap |
-|------------|--------------|-----|
-| **CB Insights** | AI market intelligence | No safety-specific metrics |
-| **Epoch AI** | Compute trends, model tracking | Limited org governance data |
-| **AI Index (Stanford HAI)** | Annual reports | Too slow, not real-time |
-| **Glassdoor** | Company reviews | No AI safety focus |
-| **Revelio Labs** | Workforce analytics | Generic, not AI-specific |
-| **Import AI Newsletter** | Weekly AI news | Not structured data |
-
-**No one** provides real-time, structured, queryable AI safety governance data.
-
----
-
-## Competitive Advantages
-
-1. **First-Mover + Network Effects:** First comprehensive database = researchers contribute here first
-2. **Community Trust:** Open methodology, advisory board of safety researchers builds credibility
-3. **Data Moat:** Historical data compounds — tracking since 2024 is unreplicable by 2026
-4. **API Lock-in:** Researchers cite our data → academic papers create permanent references
-5. **Regulatory Relationships:** Become the source governments cite → defensible position
-
----
-
-## Technical Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      Data Sources                           │
-├──────────┬──────────┬──────────┬──────────┬────────────────┤
-│ LinkedIn │ arXiv    │ SEC/     │ Press    │ Community      │
-│ Scraper  │ Authors  │ Filings  │ Releases │ Tips           │
-└────┬─────┴────┬─────┴────┬─────┴────┬─────┴───────┬────────┘
-     │          │          │          │             │
-     ▼          ▼          ▼          ▼             ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Ingestion Pipeline (Temporal + Airflow)        │
-│         - Deduplication - Entity Resolution - NER           │
-└─────────────────────────┬───────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  Core Database (Postgres + TimescaleDB)     │
-│    - Organizations  - People  - Events  - Metrics          │
-└─────────────────────────┬───────────────────────────────────┘
-                          │
-          ┌───────────────┼───────────────┐
-          ▼               ▼               ▼
-    ┌──────────┐   ┌──────────┐   ┌──────────┐
-    │ Public   │   │ API      │   │ Alert    │
-    │ Dashboard│   │ (GraphQL)│   │ System   │
-    │ (Next.js)│   │          │   │ (Email)  │
-    └──────────┘   └──────────┘   └──────────┘
+# Seed initial data
+docker-compose exec api python -m app.seed
 ```
 
-**Stack:**
-- **Frontend:** Next.js, D3.js for visualizations
-- **Backend:** Python (FastAPI), Temporal for workflows
-- **Database:** Postgres + TimescaleDB for time-series
-- **ML:** spaCy/Hugging Face for NER, entity resolution
-- **Infrastructure:** Vercel + Railway, or fly.io
+Access the dashboard at http://localhost:3000
+
+### Option 2: Local Development
+
+**1. Set up the database**
+
+```bash
+# Create PostgreSQL database
+createdb ai_governance
+
+# Or using Docker
+docker run -d \
+  --name ai-governance-db \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=ai_governance \
+  -p 5432:5432 \
+  postgres:16-alpine
+```
+
+**2. Set up the API**
+
+```bash
+cd packages/api
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # or `venv\Scripts\activate` on Windows
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run migrations
+alembic upgrade head
+
+# Seed data
+python -m app.seed
+
+# Start the API server
+uvicorn app.main:app --reload
+```
+
+**3. Set up the frontend**
+
+```bash
+cd packages/web
+
+# Install dependencies
+npm install
+
+# Start the development server
+npm run dev
+```
+
+## Project Structure
+
+```
+ai-governance-tracker/
+├── packages/
+│   ├── api/            # FastAPI backend
+│   │   ├── app/
+│   │   │   ├── models/     # SQLAlchemy models
+│   │   │   ├── routers/    # API endpoints
+│   │   │   ├── schemas/    # Pydantic schemas
+│   │   │   └── main.py     # FastAPI app
+│   │   ├── alembic/        # Database migrations
+│   │   └── tests/          # API tests
+│   │
+│   ├── web/            # Next.js frontend
+│   │   └── src/
+│   │       ├── app/        # App router pages
+│   │       ├── components/ # React components
+│   │       └── lib/        # Utilities
+│   │
+│   ├── collector/      # Data collection scripts
+│   │   └── collector/
+│   │       └── sources/    # RSS, LinkedIn, etc.
+│   │
+│   └── shared/         # Shared TypeScript types
+│
+├── data/
+│   └── seed/           # Initial seed data (JSON)
+│
+├── docker-compose.yml
+└── README.md
+```
+
+## API Reference
+
+Base URL: `http://localhost:8000/api/v1`
+
+### Dashboard
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/dashboard/metrics` | GET | Key metrics (totals, trends) |
+
+### Organizations
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/organizations` | GET | List all organizations |
+| `/organizations/{slug}` | GET | Get organization details |
+| `/organizations` | POST | Create organization |
+| `/organizations/{slug}` | PATCH | Update organization |
+
+### People
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/people` | GET | List people (filter by notable, tag, org) |
+| `/people/{slug}` | GET | Get person details |
+| `/people` | POST | Create person |
+| `/people/{slug}` | PATCH | Update person |
+
+### Events
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/events` | GET | List events (filter by type, org, date) |
+| `/events/timeline` | GET | Get timeline view |
+| `/events/{id}` | GET | Get event details |
+| `/events` | POST | Create event |
+
+### Alerts
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/alerts` | GET | List alerts |
+| `/alerts/subscriptions` | GET | List subscriptions |
+| `/alerts/subscriptions` | POST | Create subscription |
+
+Full OpenAPI documentation available at `/docs` when running the API.
+
+## Data Model
+
+### Organization
+- Basic info (name, founded, HQ, website)
+- Funding (rounds, investors, valuation)
+- Headcount (total, safety, capabilities)
+- Compute estimates
+
+### Person
+- Profile info (name, bio, social links)
+- Current position
+- Employment history
+- Tags (alignment, capabilities, policy, etc.)
+
+### Event
+- Type (hire, departure, funding, incident, etc.)
+- Date and significance score (1-10)
+- Related organizations and people
+- Source URL and verification status
+
+## Tracked Organizations (Initial 10)
+
+1. **OpenAI** — GPT, ChatGPT
+2. **Anthropic** — Claude
+3. **Google DeepMind** — Gemini, AlphaFold
+4. **Meta AI** — Llama
+5. **Microsoft AI** — Copilot, Azure AI
+6. **xAI** — Grok
+7. **Mistral AI** — Open models
+8. **Cohere** — Enterprise LLMs
+9. **Amazon AI** — Bedrock, Titan
+10. **Inflection** — Pi
+
+## Contributing
+
+Contributions are welcome! Please read our [Contributing Guidelines](CONTRIBUTING.md) first.
+
+### Adding Data
+
+1. Organizations, people, and events can be added via the API
+2. For bulk updates, modify files in `data/seed/` and re-run the seed script
+3. Community contributions welcome via PR
+
+### Development
+
+```bash
+# Run tests
+npm test                    # Frontend tests
+cd packages/api && pytest   # API tests
+
+# Linting
+npm run lint
+cd packages/api && ruff check .
+
+# Format
+npm run format
+cd packages/api && black .
+```
+
+## Roadmap
+
+- [ ] LinkedIn scraper automation
+- [ ] Press release monitoring (RSS)
+- [ ] Email digest notifications
+- [ ] Historical headcount charts
+- [ ] API rate limiting and authentication
+- [ ] Public hosted version
+- [ ] GraphQL API
+- [ ] Mobile app
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+## Acknowledgments
+
+- Inspired by the need for transparency in AI governance
+- Built for the AI safety research community
+- Data sourced from public records, press releases, and community contributions
 
 ---
 
-## Build Plan
-
-### Phase 1: MVP (Months 1-3)
-- Track top 10 AI labs (OpenAI, Anthropic, DeepMind, Meta, xAI, Mistral, Cohere, AI2, Inflection, Character)
-- Manual data collection + basic LinkedIn monitoring
-- Static dashboard with monthly updates
-- Launch with historical dataset back to 2022
-- **Goal:** 1,000 monthly visitors, 50 newsletter subscribers
-
-### Phase 2: Scale (Months 4-8)
-- Automated ingestion pipeline
-- Real-time alerts for key movements
-- API access (beta)
-- Community contribution system
-- Expand to 50+ organizations
-- **Goal:** 10,000 MAU, 20 paying API customers
-
-### Phase 3: Moat (Months 9-18)
-- Verified researcher profiles (opt-in)
-- Predictive analytics (departure risk scores)
-- Government/regulatory partnerships
-- Integration with ESG data providers
-- **Goal:** $1M ARR, cited in regulatory proceedings
-
----
-
-## Risks & Challenges
-
-| Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| **LinkedIn blocks scraping** | HIGH | HIGH | Diversify sources, use official APIs where available, community contributions |
-| **Labs threaten legal action** | MEDIUM | HIGH | Stick to public data, get media law counsel, operate transparently |
-| **Data quality issues** | HIGH | MEDIUM | Expert verification board, clear sourcing, correction process |
-| **Community doesn't contribute** | MEDIUM | MEDIUM | Gamification, researcher incentives, academic partnerships |
-| **Bigger player copies us** | MEDIUM | LOW | Speed + community trust = defensible |
-| **Safety community backlash** | LOW | HIGH | Advisory board, open methodology, researcher-first design |
-
----
-
-## Monetization
-
-### Revenue Streams
-
-1. **API Access:** $500-2,000/month for researchers, journalists, investors
-2. **Enterprise Dashboard:** $5,000-20,000/year for policy orgs, investment firms
-3. **Custom Reports:** $2,000-10,000 per report for media, regulators
-4. **Sponsored Research:** $10,000-50,000 from foundations (Open Philanthropy, etc.)
-
-### Path to $1M ARR
-
-| Segment | Customers | ACV | Revenue |
-|---------|-----------|-----|---------|
-| Enterprise (investors, policy orgs) | 25 | $15,000 | $375,000 |
-| API (researchers, journalists) | 200 | $1,500 | $300,000 |
-| Custom Reports | 30 | $5,000 | $150,000 |
-| Foundation Grants | 3 | $50,000 | $150,000 |
-| **Total** | | | **$975,000** |
-
-**Customer Math:**
-- ~500 AI-focused institutional investors globally → 5% conversion = 25 enterprise
-- ~2,000 AI safety researchers → 10% need API = 200 API customers
-- Foundation funding for public goods is abundant in AI safety
-
----
-
-## Verdict
-
-### 🟢 BUILD
-
-**Reasoning:**
-1. **Clear unmet need** — No one does this, everyone wants it
-2. **Timing is perfect** — Post-OpenAI drama, regulatory pressure, investor demand
-3. **Data compounds** — Historical tracking creates unreplicable moat
-4. **Multiple revenue streams** — Not dependent on single customer type
-5. **Mission-aligned** — Transparency benefits everyone, feels good to build
-6. **Reasonable MVP scope** — Can ship v1 with manual curation in 4-6 weeks
-
-**Key Success Factor:** Must build trust with safety research community early. Advisory board of respected researchers is critical.
-
-**First Step:** Compile historical dataset (2022-present) for top 10 labs, ship static dashboard, gauge interest.
+**Disclaimer:** This tool aggregates publicly available information. We strive for accuracy but cannot guarantee completeness. Please verify important data from primary sources.
