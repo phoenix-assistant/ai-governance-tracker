@@ -1,8 +1,8 @@
 from datetime import datetime
-from uuid import UUID
-from pydantic import BaseModel, Field
 from typing import Literal
+from uuid import UUID
 
+from pydantic import BaseModel, Field
 
 EventType = Literal[
     "hire", "departure", "promotion", "team_change", "funding",
@@ -10,7 +10,7 @@ EventType = Literal[
 ]
 
 SourceType = Literal[
-    "linkedin", "twitter", "press_release", "news_article", 
+    "linkedin", "twitter", "press_release", "news_article",
     "sec_filing", "blog_post", "academic_paper", "manual", "community_tip"
 ]
 
@@ -80,7 +80,7 @@ class EventResponse(EventBase):
     verified_by: str | None
     created_at: datetime
     updated_at: datetime
-    
+
     organizations: list[OrgReference] = []
     people: list[PersonReference] = []
 

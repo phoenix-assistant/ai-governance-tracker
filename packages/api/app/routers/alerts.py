@@ -1,11 +1,17 @@
 from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models import Alert, AlertSubscription
-from app.schemas import AlertResponse, AlertSubscriptionCreate, AlertSubscriptionResponse, PaginatedResponse
+from app.schemas import (
+    AlertResponse,
+    AlertSubscriptionCreate,
+    AlertSubscriptionResponse,
+    PaginatedResponse,
+)
 
 router = APIRouter(prefix="/alerts", tags=["alerts"])
 
@@ -19,18 +25,18 @@ async def list_alerts(
 ):
     """List alerts."""
     query = select(Alert)
-    
+
     if type:
         query = query.where(Alert.type == type)
-    
+
     count_query = select(func.count()).select_from(query.subquery())
     total = await db.scalar(count_query) or 0
-    
+
     query = query.order_by(Alert.created_at.desc())
     query = query.offset((page - 1) * page_size).limit(page_size)
     result = await db.execute(query)
     alerts = result.scalars().all()
-    
+
     return PaginatedResponse(
         data=alerts,
         total=total,
@@ -47,10 +53,10 @@ async def list_subscriptions(
 ):
     """List alert subscriptions."""
     query = select(AlertSubscription)
-    
+
     if email:
         query = query.where(AlertSubscription.email == email)
-    
+
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -74,9 +80,9 @@ async def delete_subscription(sub_id: UUID, db: AsyncSession = Depends(get_db)):
     query = select(AlertSubscription).where(AlertSubscription.id == sub_id)
     result = await db.execute(query)
     subscription = result.scalar_one_or_none()
-    
+
     if not subscription:
         raise HTTPException(status_code=404, detail="Subscription not found")
-    
+
     await db.delete(subscription)
     await db.commit()

@@ -1,11 +1,12 @@
 from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, func, or_
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models import Person
-from app.schemas import PersonCreate, PersonUpdate, PersonResponse, PaginatedResponse
+from app.schemas import PaginatedResponse, PersonCreate, PersonResponse, PersonUpdate
 
 router = APIRouter(prefix="/people", tags=["people"])
 
@@ -22,16 +23,16 @@ async def list_people(
 ):
     """List people with optional filters."""
     query = select(Person)
-    
+
     if notable_only:
-        query = query.where(Person.is_notable == True)
-    
+        query = query.where(Person.is_notable)
+
     if tag:
         query = query.where(Person.tags.contains([tag]))
-    
+
     if org_id:
         query = query.where(Person.current_org_id == org_id)
-    
+
     if search:
         query = query.where(
             or_(
@@ -39,17 +40,17 @@ async def list_people(
                 Person.bio.ilike(f"%{search}%")
             )
         )
-    
+
     # Get total count
     count_query = select(func.count()).select_from(query.subquery())
     total = await db.scalar(count_query) or 0
-    
+
     # Paginate
     query = query.order_by(Person.is_notable.desc(), Person.name)
     query = query.offset((page - 1) * page_size).limit(page_size)
     result = await db.execute(query)
     people = result.scalars().all()
-    
+
     return PaginatedResponse(
         data=people,
         total=total,
@@ -65,10 +66,10 @@ async def get_person(slug: str, db: AsyncSession = Depends(get_db)):
     query = select(Person).where(Person.slug == slug)
     result = await db.execute(query)
     person = result.scalar_one_or_none()
-    
+
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
-    
+
     return person
 
 
@@ -83,7 +84,7 @@ async def create_person(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Person with this slug already exists")
-    
+
     person = Person(**person_data.model_dump())
     db.add(person)
     await db.commit()
@@ -101,14 +102,14 @@ async def update_person(
     query = select(Person).where(Person.slug == slug)
     result = await db.execute(query)
     person = result.scalar_one_or_none()
-    
+
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
-    
+
     update_data = person_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(person, field, value)
-    
+
     await db.commit()
     await db.refresh(person)
     return person
@@ -120,9 +121,9 @@ async def delete_person(slug: str, db: AsyncSession = Depends(get_db)):
     query = select(Person).where(Person.slug == slug)
     result = await db.execute(query)
     person = result.scalar_one_or_none()
-    
+
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
-    
+
     await db.delete(person)
     await db.commit()

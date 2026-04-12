@@ -1,14 +1,15 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.routers import (
-    organizations_router,
-    people_router,
-    events_router,
     alerts_router,
     dashboard_router,
+    events_router,
+    organizations_router,
+    people_router,
 )
 
 settings = get_settings()

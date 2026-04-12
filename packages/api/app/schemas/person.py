@@ -1,13 +1,13 @@
 from datetime import datetime
 from uuid import UUID
+
 from pydantic import BaseModel, Field
-from typing import Literal
 
 
 class PersonBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     slug: str = Field(..., min_length=1, max_length=255)
-    
+
     linkedin_url: str | None = None
     twitter_handle: str | None = None
     website_url: str | None = None
@@ -72,7 +72,7 @@ class PersonResponse(PersonBase):
     tags: list[str]
     created_at: datetime
     updated_at: datetime
-    
+
     employment_history: list[EmploymentResponse] = []
     current_organization: OrgReference | None = None
 

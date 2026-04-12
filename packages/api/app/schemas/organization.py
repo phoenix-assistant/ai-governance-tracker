@@ -1,14 +1,15 @@
 from datetime import datetime
-from uuid import UUID
-from pydantic import BaseModel, Field
 from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
 
 
 class OrganizationBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     slug: str = Field(..., min_length=1, max_length=255)
     type: Literal["frontier_lab", "safety_org", "research_lab", "government", "investor", "other"] = "frontier_lab"
-    
+
     founded: str | None = None
     hq_location: str | None = None
     website: str | None = None
@@ -91,7 +92,7 @@ class OrganizationResponse(OrganizationBase):
     compute_source: str | None
     created_at: datetime
     updated_at: datetime
-    
+
     funding_rounds: list[FundingRoundResponse] = []
     headcount_history: list[HeadcountSnapshotResponse] = []
 

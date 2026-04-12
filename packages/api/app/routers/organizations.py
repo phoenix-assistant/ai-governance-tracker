@@ -1,13 +1,15 @@
-from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.models import Organization, Event, event_organizations
+from app.models import Event, Organization, event_organizations
 from app.schemas import (
-    OrganizationCreate, OrganizationUpdate, OrganizationResponse,
-    OrgSummaryCard, PaginatedResponse
+    OrganizationCreate,
+    OrganizationResponse,
+    OrganizationUpdate,
+    OrgSummaryCard,
+    PaginatedResponse,
 )
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
@@ -22,19 +24,19 @@ async def list_organizations(
 ):
     """List all tracked organizations with summary cards."""
     query = select(Organization)
-    
+
     if type:
         query = query.where(Organization.type == type)
-    
+
     # Get total count
     count_query = select(func.count()).select_from(query.subquery())
     total = await db.scalar(count_query) or 0
-    
+
     # Paginate
     query = query.offset((page - 1) * page_size).limit(page_size)
     result = await db.execute(query)
     orgs = result.scalars().all()
-    
+
     # Build summary cards with event counts
     cards = []
     for org in orgs:
@@ -46,11 +48,11 @@ async def list_organizations(
             .where(event_organizations.c.org_id == org.id)
         )
         recent_events = await db.scalar(event_count_query) or 0
-        
+
         safety_pct = None
         if org.total_headcount and org.safety_headcount:
             safety_pct = round((org.safety_headcount / org.total_headcount) * 100, 1)
-        
+
         cards.append(OrgSummaryCard(
             id=org.id,
             name=org.name,
@@ -63,7 +65,7 @@ async def list_organizations(
             recent_events_count=recent_events,
             headcount_trend="unknown"  # TODO: Calculate from history
         ))
-    
+
     return PaginatedResponse(
         data=cards,
         total=total,
@@ -79,10 +81,10 @@ async def get_organization(slug: str, db: AsyncSession = Depends(get_db)):
     query = select(Organization).where(Organization.slug == slug)
     result = await db.execute(query)
     org = result.scalar_one_or_none()
-    
+
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
-    
+
     return org
 
 
@@ -98,7 +100,7 @@ async def create_organization(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Organization with this slug already exists")
-    
+
     org = Organization(**org_data.model_dump())
     db.add(org)
     await db.commit()
@@ -116,14 +118,14 @@ async def update_organization(
     query = select(Organization).where(Organization.slug == slug)
     result = await db.execute(query)
     org = result.scalar_one_or_none()
-    
+
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
-    
+
     update_data = org_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(org, field, value)
-    
+
     await db.commit()
     await db.refresh(org)
     return org
@@ -135,9 +137,9 @@ async def delete_organization(slug: str, db: AsyncSession = Depends(get_db)):
     query = select(Organization).where(Organization.slug == slug)
     result = await db.execute(query)
     org = result.scalar_one_or_none()
-    
+
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
-    
+
     await db.delete(org)
     await db.commit()
